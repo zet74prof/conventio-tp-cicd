@@ -121,7 +121,33 @@ Internet --HTTPS--> reverse-proxy (certificat conventio-dev.lycee-faure.fr)
 - Le reverse-proxy doit transmettre `X-Forwarded-Proto: https`,
   `X-Forwarded-Host`, `X-Forwarded-For` et conserver l'en-tête `Host`.
 
-## 6. Gérer les mots de passe de manière sécurisée
+## 6. Envoi de mails asynchrones (Brevo)
+
+Les `SendEmailMessage` sont routés vers le transport Doctrine `async`
+(file d'attente en base PostgreSQL). Le service `messenger` de
+`compose.prod.yaml` consomme cette file :
+
+```bash
+docker compose --env-file .env.prod -f compose.prod.yaml logs -f messenger
+docker compose --env-file .env.prod -f compose.prod.yaml exec messenger \
+  php bin/console messenger:failed:show
+docker compose --env-file .env.prod -f compose.prod.yaml exec messenger \
+  php bin/console messenger:failed:retry --all
+```
+
+- **Deux conteneurs, une seule image** (app-php) : `php` sert le web via
+  FrankenPHP, `messenger` lance `bin/console messenger:consume async`.
+  Pas besoin de supervisord : le consumer embarque ses limites
+  (`--time-limit=3600`, `--memory-limit=256M`), à l'issue le processus
+  s'arrête proprement et Docker le relance grâce à `restart: unless-stopped`,
+  ce qui évite les fuites mémoire de longue durée.
+- Les échecs après 3 tentatives vont dans la transport `failed`
+  (récupérables avec les commandes `messenger:failed:` ci-dessus et visibles
+  dans le profiler Symfony).
+- Renseigner `MAILER_DSN` dans `.env.prod` (ex. Brevo :
+  `brevo://CLE_API@default` ou `smtp://login@brevo.com:CLE@smtp-relay.brevo.com:587`).
+
+## 7. Gérer les mots de passe de manière sécurisée
 
 Principes appliqués à ce dépôt :
 
