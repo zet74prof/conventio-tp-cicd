@@ -171,7 +171,8 @@ Principes appliqués à ce dépôt :
    `docker compose --env-file .env.prod -f compose.prod.yaml up -d --force-recreate`
    (le mot de passe est répercuté par la variable d'environnement, la donnée
    elle-même est conservée dans le volume). Pour la base, préférez confirmer
-   avec `ALTER USER conventio2 WITH PASSWORD '...'` si vous la modifiez à chaud.
+   avec `ALTER USER 'conventio2'@'%' IDENTIFIED BY '...'` si vous la
+   modifiez à chaud.
 5. **Sauvegardes.** Protégez aussi les sauvegardes :
    ```bash
    docker compose --env-file .env.prod -f compose.prod.yaml exec database \
