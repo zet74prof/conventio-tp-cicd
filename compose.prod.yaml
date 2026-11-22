@@ -46,6 +46,14 @@ services:
       DATABASE_URL: mysql://${MARIADB_USER:-app}:${MARIADB_PASSWORD:-!ChangeMe!}@database:3306/${MARIADB_DB:-app}?serverVersion=${MARIADB_SERVER_VERSION:-11.8.5-MariaDB}&charset=utf8mb4
       MAILER_DSN: ${MAILER_DSN:-null://null}
       MESSENGER_TRANSPORT_DSN: ${MESSENGER_TRANSPORT_DSN:-doctrine://default?queue_name=messages}
+    # Le healthcheck hérité de l'image teste FrankenPHP (port 2019), inutile ici :
+    # on vérifie plutôt que le process messenger:consume est bien vivant.
+    healthcheck:
+      test: ["CMD-SHELL", "grep -aq messenger:consume /proc/[0-9]*/cmdline 2>/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     command: [ 'bin/console', 'messenger:consume', 'async', '--time-limit=3600', '--memory-limit=256M' ]
 
   database:
