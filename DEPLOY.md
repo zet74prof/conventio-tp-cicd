@@ -159,7 +159,8 @@ Principes appliqués à ce dépôt :
    générateur aléatoire :
    ```bash
    openssl rand -hex 32      # APP_SECRET
-   openssl rand -base64 24  # POSTGRES_PASSWORD
+   openssl rand -hex 24      # POSTGRES_PASSWORD (hex : pas de
+                             # +,/,= à encoder dans DATABASE_URL)
    ```
 3. **Minimisez l'exposition.** Un utilisateur déclaré dans `.env.prod` sert
    uniquement `php` et `database` ; limitez les accès sudo sur le serveur.
