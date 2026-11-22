@@ -21,8 +21,8 @@ RUN <<-EOF
 		apcu \
 		intl \
 		opcache \
-		pdo_pgsql \
-		pgsql \
+		pdo_mysql \
+		mysqli \
 		zip
 	rm -rf /var/lib/apt/lists/*
 EOF

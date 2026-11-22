@@ -12,7 +12,7 @@ Contenu ajouté :
 | Fichier | Rôle |
 | --- | --- |
 | `Dockerfile` | Image multi-stage FrankenPHP (cible `frankenphp_prod`, image finale basée sur `debian:13-slim`) |
-| `compose.prod.yaml` | Stack complète : service `php` (FrankenPHP) + `database` (PostgreSQL 16) |
+| `compose.prod.yaml` | Stack complète : service `php` (FrankenPHP) + `database` (MariaDB 11) |
 | `frankenphp/Caddyfile` | Configuration Caddy : worker PHP, gzip/zstd/brotli |
 | `frankenphp/conf.d/*.ini` | Réglages PHP (OPcache, préchargement en prod) |
 | `frankenphp/docker-entrypoint.sh` | Attente de la base + exécution des migrations Doctrine au démarrage |
@@ -55,7 +55,7 @@ $EDITOR .env.prod
 ```
 
 Renseignez dans `.env.prod` (non versionné) au minimum :
-`SERVER_NAME`, `APP_SECRET` et `POSTGRES_PASSWORD`.
+`SERVER_NAME`, `APP_SECRET`, `MARIADB_PASSWORD` et `MARIADB_ROOT_PASSWORD`.
 Toutes les commandes Compose utilisent ensuite `.env.prod` :
 
 ```bash
@@ -72,7 +72,7 @@ docker compose --env-file .env.prod -f compose.prod.yaml up -d --build --wait
 docker compose --env-file .env.prod -f compose.prod.yaml up -d --build --wait
 ```
 
-Au premier démarrage, le conteneur `php` attend que PostgreSQL soit prêt puis
+Au premier démarrage, le conteneur `php` attend que MariaDB soit prêt puis
 exécute `doctrine:migrations:migrate`. L'application est ensuite joignable :
 
 - depuis l'intérieur : http://conventio-dev.bts-sio.local
@@ -124,7 +124,7 @@ Internet --HTTPS--> reverse-proxy (certificat conventio-dev.lycee-faure.fr)
 ## 6. Envoi de mails asynchrones (Brevo)
 
 Les `SendEmailMessage` sont routés vers le transport Doctrine `async`
-(file d'attente en base PostgreSQL). Le service `messenger` de
+(file d'attente en base MariaDB). Le service `messenger` de
 `compose.prod.yaml` consomme cette file :
 
 ```bash
@@ -159,15 +159,15 @@ Principes appliqués à ce dépôt :
    générateur aléatoire :
    ```bash
    openssl rand -hex 32      # APP_SECRET
-   openssl rand -hex 24      # POSTGRES_PASSWORD (hex : pas de
-                             # +,/,= à encoder dans DATABASE_URL)
+   openssl rand -hex 24      # MARIADB_PASSWORD, MARIADB_ROOT_PASSWORD
+                             # (hex : pas de +,/,= à encoder dans DATABASE_URL)
    ```
 3. **Minimisez l'exposition.** Un utilisateur déclaré dans `.env.prod` sert
    uniquement `php` et `database` ; limitez les accès sudo sur le serveur.
    Gardez en tête que tout compte pouvant lancer Docker *ou* lire
    `.env.prod` voit les secrets (`docker inspect` les affiche en clair) :
    l'accès au groupe `docker` équivaut à un accès root.
-4. **Rotation.** Pour changer `POSTGRES_PASSWORD`, modifiez `.env.prod` puis
+4. **Rotation.** Pour changer `MARIADB_PASSWORD`, modifiez `.env.prod` puis
    `docker compose --env-file .env.prod -f compose.prod.yaml up -d --force-recreate`
    (le mot de passe est répercuté par la variable d'environnement, la donnée
    elle-même est conservée dans le volume). Pour la base, préférez confirmer
@@ -175,7 +175,7 @@ Principes appliqués à ce dépôt :
 5. **Sauvegardes.** Protégez aussi les sauvegardes :
    ```bash
    docker compose --env-file .env.prod -f compose.prod.yaml exec database \
-     pg_dump -U conventio2 conventio2 | gzip | \
+     sh -c 'mariadb-dump -u root -p"$MARIADB_ROOT_PASSWORD" conventio2' | gzip | \
      openssl enc -aes-256-cbc -pbkdf2 -out conventio2-$(date +%F).sql.gz.enc
    ```
    Conservez la phrase de passe de sauvegarde séparément du serveur.
