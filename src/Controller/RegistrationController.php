@@ -50,7 +50,7 @@ class RegistrationController extends AbstractController
                 'app_verify_email',
                 $user,
                 (new TemplatedEmail())
-                    ->from(new Address('no-reply@conventio.fr', 'Conventio'))
+                    ->from(new Address('no-reply@lycee-faure.fr', 'Conventio'))
                     ->to((string) $user->getEmail())
                     ->subject('Confirmez votre adresse e-mail')
                     ->htmlTemplate('registration/confirmation_email.html.twig')
