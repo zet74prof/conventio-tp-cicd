@@ -145,7 +145,7 @@ docker compose --env-file .env.prod -f compose.prod.yaml exec messenger \
   (récupérables avec les commandes `messenger:failed:` ci-dessus et visibles
   dans le profiler Symfony).
 - Renseigner `MAILER_DSN` dans `.env.prod` (ex. Brevo :
-  `brevo://CLE_API@default` ou `smtp://login@brevo.com:CLE@smtp-relay.brevo.com:587`).
+  `brevo+api://CLE_API@default` ou `brevo+smtp://login:CLE@smtp-relay.brevo.com:587`).
 
 ## 7. Gérer les mots de passe de manière sécurisée
 
