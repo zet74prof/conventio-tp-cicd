@@ -89,6 +89,22 @@ RUN <<-EOF
 	sync
 EOF
 
+
+# Collect shared libraries needed by FrankenPHP and PHP extensions (libtree)
+RUN <<-EOF
+	apt-get update
+	apt-get install -y --no-install-recommends libtree
+	mkdir -p /tmp/libs
+	BINARIES=(frankenphp php file)
+	for target in $(printf '%s\n' "${BINARIES[@]}" | xargs -I{} which {}) \
+		$(find "$(php -r 'echo ini_get("extension_dir");')" -maxdepth 2 -name "*.so"); do
+		libtree -pv "$target" 2>/dev/null | grep -oP '(?:── )\K/\S+(?= \[)' | while IFS= read -r lib; do
+			[ -f "$lib" ] && cp -n "$lib" /tmp/libs/
+		done
+	done
+	rm -rf /var/lib/apt/lists/*
+EOF
+
 # Prod FrankenPHP image
 FROM debian:13-slim AS frankenphp_prod
 
@@ -114,6 +130,7 @@ COPY --from=frankenphp_prod_builder /etc/ssl/openssl.cnf /etc/ssl/openssl.cnf
 COPY --from=frankenphp_prod_builder /usr/bin/file /usr/bin/file
 COPY --from=frankenphp_prod_builder /usr/lib/file/magic.mgc /usr/lib/file/magic.mgc
 COPY --from=frankenphp_prod_builder /usr/lib/ssl /usr/lib/ssl
+COPY --from=frankenphp_prod_builder /tmp/libs /usr/lib
 
 ENV XDG_CONFIG_HOME=/config XDG_DATA_HOME=/data
 
