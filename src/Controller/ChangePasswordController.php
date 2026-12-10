@@ -3,7 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\User;
-use App\Form\ChangePasswordFormType;
+use App\Form\NewPasswordFormType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
@@ -20,7 +20,9 @@ class ChangePasswordController extends AbstractController
         /** @var User $user */
         $user = $this->getUser();
 
-        $form = $this->createForm(ChangePasswordFormType::class);
+        $form = $this->createForm(NewPasswordFormType::class, null, [
+            'with_current_password' => true,
+        ]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -29,9 +31,9 @@ class ChangePasswordController extends AbstractController
             if (!$passwordHasher->isPasswordValid($user, $currentPassword)) {
                 $form->get('currentPassword')->addError(new FormError('Le mot de passe actuel est incorrect.'));
             } else {
-                /** @var string $newPassword */
-                $newPassword = (string) $form->get('newPassword')->getData();
-                $user->setPassword($passwordHasher->hashPassword($user, $newPassword));
+                /** @var string $plainPassword */
+                $plainPassword = (string) $form->get('plainPassword')->getData();
+                $user->setPassword($passwordHasher->hashPassword($user, $plainPassword));
                 $entityManager->flush();
 
                 $this->addFlash('success', 'Votre mot de passe a été modifié avec succès.');

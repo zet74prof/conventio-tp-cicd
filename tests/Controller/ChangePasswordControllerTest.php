@@ -36,9 +36,9 @@ class ChangePasswordControllerTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Changer de mot de passe');
-        self::assertCount(1, $crawler->filter('input[name="change_password_form[currentPassword]"]'));
-        self::assertCount(1, $crawler->filter('input[name="change_password_form[newPassword][first]"]'));
-        self::assertCount(1, $crawler->filter('input[name="change_password_form[newPassword][second]"]'));
+        self::assertCount(1, $crawler->filter('input[name="new_password_form[currentPassword]"]'));
+        self::assertCount(1, $crawler->filter('input[name="new_password_form[plainPassword][first]"]'));
+        self::assertCount(1, $crawler->filter('input[name="new_password_form[plainPassword][second]"]'));
     }
 
     public function testWrongCurrentPasswordIsRejected(): void
@@ -50,9 +50,9 @@ class ChangePasswordControllerTest extends WebTestCase
 
         $crawler = $client->request('GET', '/change-password');
         $form = $crawler->selectButton('Modifier le mot de passe')->form();
-        $form['change_password_form[currentPassword]'] = 'mauvais-mot-de-passe';
-        $form['change_password_form[newPassword][first]'] = self::NEW_PASSWORD;
-        $form['change_password_form[newPassword][second]'] = self::NEW_PASSWORD;
+        $form['new_password_form[currentPassword]'] = 'mauvais-mot-de-passe';
+        $form['new_password_form[plainPassword][first]'] = self::NEW_PASSWORD;
+        $form['new_password_form[plainPassword][second]'] = self::NEW_PASSWORD;
         $client->submit($form);
 
         self::assertResponseIsUnprocessable();
@@ -74,9 +74,9 @@ class ChangePasswordControllerTest extends WebTestCase
 
         $crawler = $client->request('GET', '/change-password');
         $form = $crawler->selectButton('Modifier le mot de passe')->form();
-        $form['change_password_form[currentPassword]'] = self::OLD_PASSWORD;
-        $form['change_password_form[newPassword][first]'] = 'court';
-        $form['change_password_form[newPassword][second]'] = 'court';
+        $form['new_password_form[currentPassword]'] = self::OLD_PASSWORD;
+        $form['new_password_form[plainPassword][first]'] = 'court';
+        $form['new_password_form[plainPassword][second]'] = 'court';
         $client->submit($form);
 
         self::assertResponseIsUnprocessable();
@@ -97,9 +97,9 @@ class ChangePasswordControllerTest extends WebTestCase
 
         $crawler = $client->request('GET', '/change-password');
         $form = $crawler->selectButton('Modifier le mot de passe')->form();
-        $form['change_password_form[currentPassword]'] = self::OLD_PASSWORD;
-        $form['change_password_form[newPassword][first]'] = self::NEW_PASSWORD;
-        $form['change_password_form[newPassword][second]'] = 'Nouv3au-Mot2Passe-Different!';
+        $form['new_password_form[currentPassword]'] = self::OLD_PASSWORD;
+        $form['new_password_form[plainPassword][first]'] = self::NEW_PASSWORD;
+        $form['new_password_form[plainPassword][second]'] = 'Nouv3au-Mot2Passe-Different!';
         $client->submit($form);
 
         self::assertResponseIsUnprocessable();
@@ -115,9 +115,9 @@ class ChangePasswordControllerTest extends WebTestCase
 
         $crawler = $client->request('GET', '/change-password');
         $form = $crawler->selectButton('Modifier le mot de passe')->form();
-        $form['change_password_form[currentPassword]'] = self::OLD_PASSWORD;
-        $form['change_password_form[newPassword][first]'] = self::NEW_PASSWORD;
-        $form['change_password_form[newPassword][second]'] = self::NEW_PASSWORD;
+        $form['new_password_form[currentPassword]'] = self::OLD_PASSWORD;
+        $form['new_password_form[plainPassword][first]'] = self::NEW_PASSWORD;
+        $form['new_password_form[plainPassword][second]'] = self::NEW_PASSWORD;
         $client->submit($form);
 
         self::assertResponseRedirects('/');

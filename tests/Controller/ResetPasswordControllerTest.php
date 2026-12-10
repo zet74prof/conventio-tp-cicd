@@ -93,8 +93,8 @@ class ResetPasswordControllerTest extends WebTestCase
 
         // 4. Saisie du nouveau mot de passe
         $form = $crawler->selectButton('Réinitialiser le mot de passe')->form();
-        $form['reset_password_form[plainPassword][first]'] = self::NEW_PASSWORD;
-        $form['reset_password_form[plainPassword][second]'] = self::NEW_PASSWORD;
+        $form['new_password_form[plainPassword][first]'] = self::NEW_PASSWORD;
+        $form['new_password_form[plainPassword][second]'] = self::NEW_PASSWORD;
         $client->submit($form);
 
         self::assertResponseRedirects('/login');
@@ -122,8 +122,8 @@ class ResetPasswordControllerTest extends WebTestCase
         $crawler = $client->followRedirect();
 
         $form = $crawler->selectButton('Réinitialiser le mot de passe')->form();
-        $form['reset_password_form[plainPassword][first]'] = 'court';
-        $form['reset_password_form[plainPassword][second]'] = 'court';
+        $form['new_password_form[plainPassword][first]'] = 'court';
+        $form['new_password_form[plainPassword][second]'] = 'court';
         $client->submit($form);
 
         self::assertResponseIsUnprocessable();
@@ -147,8 +147,8 @@ class ResetPasswordControllerTest extends WebTestCase
         $crawler = $client->followRedirect();
 
         $form = $crawler->selectButton('Réinitialiser le mot de passe')->form();
-        $form['reset_password_form[plainPassword][first]'] = self::NEW_PASSWORD;
-        $form['reset_password_form[plainPassword][second]'] = 'Nouv3au-Mot2Passe-Different!';
+        $form['new_password_form[plainPassword][first]'] = self::NEW_PASSWORD;
+        $form['new_password_form[plainPassword][second]'] = 'Nouv3au-Mot2Passe-Different!';
         $client->submit($form);
 
         self::assertResponseIsUnprocessable();
