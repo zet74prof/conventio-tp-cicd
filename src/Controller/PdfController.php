@@ -2,10 +2,13 @@
 
 namespace App\Controller;
 
+use App\Form\ConvertFileType;
 use Sensiolabs\GotenbergBundle\GotenbergPdfInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\String\Slugger\AsciiSlugger;
 
 class PdfController extends AbstractController
 {
@@ -29,5 +32,43 @@ class PdfController extends AbstractController
             ])
             ->generate()
             ->stream();
+    }
+
+    #[Route('/convert', name: 'app_pdf_convert')]
+    public function convert(Request $request, GotenbergPdfInterface $gotenberg): Response
+    {
+        $form = $this->createForm(ConvertFileType::class);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            /** @var \Symfony\Component\HttpFoundation\File\UploadedFile $file */
+            $file = $form->get('file')->getData();
+
+            $slugger = new AsciiSlugger();
+            $basename = $slugger->slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME))->lower()->toString();
+            $extension = strtolower($file->getClientOriginalExtension());
+
+            // Le fichier uploadé est copié sous un nom sain dans un dossier temporaire
+            // dédié : Gotenberg utilise le basename comme nom de pièce jointe.
+            $tempDir = sys_get_temp_dir().'/gotenberg_'.uniqid();
+            mkdir($tempDir);
+            $tempPath = $tempDir.'/'.$basename.'.'.$extension;
+            copy($file->getPathname(), $tempPath);
+
+            try {
+                return $gotenberg->office()
+                    ->files($tempPath)
+                    ->fileName($basename)
+                    ->generate()
+                    ->stream();
+            } finally {
+                @unlink($tempPath);
+                @rmdir($tempDir);
+            }
+        }
+
+        return $this->render('pdf/convert.html.twig', [
+            'form' => $form,
+        ]);
     }
 }
